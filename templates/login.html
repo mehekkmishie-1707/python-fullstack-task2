@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Sign In · Maincrafts Auth Hub{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<main class="auth-layout">
+    <!-- Left Showcase Panel -->
+    <section class="auth-showcase reveal-left" aria-label="Platform highlights">
+        <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 36 36" fill="none">
+                    <defs>
+                        <linearGradient id="mcLogoGrad" x1="0" y1="0" x2="36" y2="36">
+                            <stop offset="0%" stop-color="var(--accent-1)"/>
+                            <stop offset="55%" stop-color="var(--accent-2)"/>
+                            <stop offset="100%" stop-color="var(--accent-3)"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#mcLogoGrad)" opacity="0.2"/>
+                    <path d="M18 6l10 4.5V18c0 6.5-4.3 10.6-10 12.5C12.3 28.6 8 24.5 8 18v-7.5L18 6z" stroke="url(#mcLogoGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="18" cy="17.2" r="2.6" fill="url(#mcLogoGrad)"/>
+                    <path d="M18 19.8v3.6" stroke="url(#mcLogoGrad)" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <div>
+                <span class="brand-eyebrow">Maincrafts Technology · Task 2</span>
+                <strong class="brand-name">AuthPulse Hub</strong>
+            </div>
+        </div>
+
+        <h1 class="showcase-title">
+            Secure Access, <br>
+            <span class="gradient-text">Elevated Motion.</span>
+        </h1>
+        <p class="showcase-copy">
+            Experience a vibrant, session-secured Flask authentication gateway upgraded with Werkzeug password hashing, live themes, fluid choreography, and interactive sound feedback.
+        </p>
+
+        <!-- Orbiting Security Visual -->
+        <div class="orbit-stage" aria-hidden="true">
+            <div class="orbit-ring ring-outer">
+                <span class="orbit-node node-1">SHA/scrypt</span>
+            </div>
+            <div class="orbit-ring ring-mid">
+                <span class="orbit-node node-2">CSRF</span>
+            </div>
+            <div class="orbit-ring ring-inner">
+                <span class="orbit-node node-3">Session</span>
+            </div>
+            <div class="orbit-core">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <rect x="3" y="11" width="18" height="11" rx="3"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    <circle cx="12" cy="16.5" r="1.4" fill="currentColor" stroke="none"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="feature-chips">
+            <span class="f-chip"><i class="chip-dot dot-c1"></i>Werkzeug Hashing</span>
+            <span class="f-chip"><i class="chip-dot dot-c2"></i>Protected Dashboard</span>
+            <span class="f-chip"><i class="chip-dot dot-c3"></i>4 Live Color Themes</span>
+            <span class="f-chip"><i class="chip-dot dot-c4"></i>Web Audio Chimes</span>
+        </div>
+    </section>
+
+    <!-- Right Sign In Card -->
+    <section class="auth-card glass-card tilt-card reveal-right {% if shake %}is-shaking{% endif %}" aria-labelledby="login-heading">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <a href="{{ url_for('login') }}" class="auth-tab active" role="tab" aria-selected="true" data-transition-link>Sign In</a>
+            <a href="{{ url_for('register') }}" class="auth-tab" role="tab" aria-selected="false" data-transition-link>Create Account</a>
+            <span class="auth-tab-glow" aria-hidden="true"></span>
+        </div>
+
+        <div class="auth-header">
+            <span class="status-pill-soft">
+                <span class="pulse-dot"></span>
+                Protected Gateway
+            </span>
+            <h2 id="login-heading">Welcome Back</h2>
+            <p>Sign in with your account credentials to unlock the Team Directory &amp; Security Center.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form" novalidate data-sound-form>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ next_url or '' }}">
+
+            <div class="input-group">
+                <label for="login-username">Username</label>
+                <div class="input-shell">
+                    <span class="input-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </span>
+                    <input
+                        id="login-username"
+                        name="username"
+                        type="text"
+                        placeholder="Enter your username"
+                        value="{{ prefill_user or '' }}"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    >
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="login-password">Password</label>
+                <div class="input-shell">
+                    <span class="input-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </span>
+                    <input
+                        id="login-password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                    <button
+                        type="button"
+                        class="pw-toggle"
+                        data-target="login-password"
+                        aria-label="Show password"
+                        title="Show or hide password"
+                    >
+                        <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden>
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="auth-options">
+                <label class="checkbox-pill">
+                    <input type="checkbox" name="remember" data-sfx="toggle">
+                    <span class="check-box" aria-hidden="true"></span>
+                    <span>Keep session active (7 days)</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block shimmer-btn">
+                <span class="btn-text">Unlock Dashboard</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+        </form>
+
+        <!-- Helpful Demo Account Strip -->
+        <div class="demo-box">
+            <div class="demo-meta">
+                <span class="demo-badge">Quick Demo</span>
+                <span class="demo-creds"><code>{{ demo_username }}</code> / <code>{{ demo_password }}</code></span>
+            </div>
+            <button
+                type="button"
+                id="fill-demo-btn"
+                class="btn btn-glass btn-sm"
+                data-user="{{ demo_username }}"
+                data-pass="{{ demo_password }}"
+                data-sfx="sparkle"
+            >
+                Auto-fill
+            </button>
+        </div>
+
+        <p class="auth-footer-link">
+            New here?
+            <a href="{{ url_for('register') }}" data-transition-link>Create a free account &rarr;</a>
+        </p>
+    </section>
+</main>
+{% endblock %}

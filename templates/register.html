@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}Create Account · Maincrafts Auth Hub{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<main class="auth-layout">
+    <!-- Left Showcase Panel -->
+    <section class="auth-showcase reveal-left" aria-label="Account creation benefits">
+        <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 36 36" fill="none">
+                    <defs>
+                        <linearGradient id="mcRegGrad" x1="0" y1="0" x2="36" y2="36">
+                            <stop offset="0%" stop-color="var(--accent-1)"/>
+                            <stop offset="55%" stop-color="var(--accent-2)"/>
+                            <stop offset="100%" stop-color="var(--accent-3)"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#mcRegGrad)" opacity="0.2"/>
+                    <path d="M18 6l10 4.5V18c0 6.5-4.3 10.6-10 12.5C12.3 28.6 8 24.5 8 18v-7.5L18 6z" stroke="url(#mcRegGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M14.5 18l2.5 2.5 5-5" stroke="url(#mcRegGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <div>
+                <span class="brand-eyebrow">Maincrafts Technology · Task 2</span>
+                <strong class="brand-name">AuthPulse Hub</strong>
+            </div>
+        </div>
+
+        <h1 class="showcase-title">
+            Build Your <br>
+            <span class="gradient-text">Encrypted Identity.</span>
+        </h1>
+        <p class="showcase-copy">
+            Every password is salted and hashed using Werkzeug before it ever touches SQLite — never stored in plain text. Track sessions, audit logins, and manage your team directory inside.
+        </p>
+
+        <div class="security-steps">
+            <article class="sec-step">
+                <span class="step-num">01</span>
+                <div>
+                    <strong>Salted Hashing</strong>
+                    <p>Werkzeug transforms your password into a memory-hard cryptographic hash.</p>
+                </div>
+            </article>
+            <article class="sec-step">
+                <span class="step-num">02</span>
+                <div>
+                    <strong>Signed Flask Session</strong>
+                    <p>HttpOnly + SameSite cookie protection keeps unauthorized visitors out.</p>
+                </div>
+            </article>
+            <article class="sec-step">
+                <span class="step-num">03</span>
+                <div>
+                    <strong>Live Audit Trail</strong>
+                    <p>Every sign-up, login, logout, and directory edit is logged in SQLite.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- Right Registration Card -->
+    <section class="auth-card glass-card tilt-card reveal-right {% if shake %}is-shaking{% endif %}" aria-labelledby="register-heading">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <a href="{{ url_for('login') }}" class="auth-tab" role="tab" aria-selected="false" data-transition-link>Sign In</a>
+            <a href="{{ url_for('register') }}" class="auth-tab active" role="tab" aria-selected="true" data-transition-link>Create Account</a>
+            <span class="auth-tab-glow right" aria-hidden="true"></span>
+        </div>
+
+        <div class="auth-header">
+            <span class="status-pill-soft pill-emerald">
+                <span class="pulse-dot dot-emerald"></span>
+                Instant Onboarding
+            </span>
+            <h2 id="register-heading">Create Account</h2>
+            <p>Pick a unique username and strong password to join the protected workspace.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}" class="auth-form" id="register-form" novalidate data-sound-form>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="reg-username">Username <span class="req">*</span></label>
+                    <div class="input-shell">
+                        <span class="input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="8" r="4"/>
+                                <path d="M5 20a7 7 0 0 1 14 0"/>
+                            </svg>
+                        </span>
+                        <input
+                            id="reg-username"
+                            name="username"
+                            type="text"
+                            placeholder="e.g. aarav_dev"
+                            value="{{ form_values['username'] }}"
+                            minlength="3"
+                            maxlength="32"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+                    </div>
+                    <span class="field-hint" id="username-status" aria-live="polite">3-32 chars: letters, numbers, ., _, -</span>
+                </div>
+
+                <div class="input-group">
+                    <label for="reg-display">Display Name</label>
+                    <div class="input-shell">
+                        <span class="input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </span>
+                        <input
+                            id="reg-display"
+                            name="display_name"
+                            type="text"
+                            placeholder="e.g. Aarav Dev"
+                            value="{{ form_values['display_name'] }}"
+                            maxlength="60"
+                            autocomplete="name"
+                        >
+                    </div>
+                    <span class="field-hint">Optional friendly greeting name</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="reg-email">Email Address <span class="muted">(Optional)</span></label>
+                <div class="input-shell">
+                    <span class="input-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                    </span>
+                    <input
+                        id="reg-email"
+                        name="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        value="{{ form_values['email'] }}"
+                        maxlength="120"
+                        autocomplete="email"
+                    >
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="reg-password">Password <span class="req">*</span></label>
+                <div class="input-shell">
+                    <span class="input-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                    </span>
+                    <input
+                        id="reg-password"
+                        name="password"
+                        type="password"
+                        placeholder="Create a strong password"
+                        minlength="6"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button type="button" class="pw-toggle" data-target="reg-password" aria-label="Show password">
+                        <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden>
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Animated Password Strength Meter -->
+                <div class="strength-meter" id="strength-meter" data-score="0">
+                    <div class="strength-track">
+                        <div class="strength-fill" id="strength-fill"></div>
+                    </div>
+                    <div class="strength-meta">
+                        <span id="strength-label">Enter a password</span>
+                        <span id="strength-score">0/5</span>
+                    </div>
+                    <ul class="pw-rules" id="pw-rules">
+                        <li data-rule="len">8+ chars</li>
+                        <li data-rule="upper">A-Z</li>
+                        <li data-rule="lower">a-z</li>
+                        <li data-rule="num">0-9</li>
+                        <li data-rule="sym">!@#</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="reg-confirm">Confirm Password <span class="req">*</span></label>
+                <div class="input-shell">
+                    <span class="input-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12l2 2 4-4"/>
+                        </svg>
+                    </span>
+                    <input
+                        id="reg-confirm"
+                        name="confirm_password"
+                        type="password"
+                        placeholder="Re-enter your password"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button type="button" class="pw-toggle" data-target="reg-confirm" aria-label="Show confirm password">
+                        <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden>
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                            <line x1="1" y1="1" x2="23" y2="23"/>
+                        </svg>
+                    </button>
+                </div>
+                <span class="field-hint" id="confirm-status" aria-live="polite"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block shimmer-btn">
+                <span class="btn-text">Create Secure Account</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+        </form>
+
+        <p class="auth-footer-link">
+            Already registered?
+            <a href="{{ url_for('login') }}" data-transition-link>Sign in instead &rarr;</a>
+        </p>
+    </section>
+</main>
+{% endblock %}

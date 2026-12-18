@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ account['display_name'] or user }}{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Top Authenticated Navbar -->
+    <header class="dash-topbar glass-card reveal-down">
+        <div class="topbar-brand">
+            <span class="brand-mark sm" aria-hidden="true">
+                <svg viewBox="0 0 36 36" fill="none">
+                    <defs>
+                        <linearGradient id="mcDashGrad" x1="0" y1="0" x2="36" y2="36">
+                            <stop offset="0%" stop-color="var(--accent-1)"/>
+                            <stop offset="55%" stop-color="var(--accent-2)"/>
+                            <stop offset="100%" stop-color="var(--accent-3)"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="2" y="2" width="32" height="32" rx="10" fill="url(#mcDashGrad)" opacity="0.22"/>
+                    <path d="M18 6l10 4.5V18c0 6.5-4.3 10.6-10 12.5C12.3 28.6 8 24.5 8 18v-7.5L18 6z" stroke="url(#mcDashGrad)" stroke-width="2.5" stroke-linejoin="round"/>
+                    <circle cx="18" cy="17.2" r="2.6" fill="url(#mcDashGrad)"/>
+                    <path d="M18 19.8v3.6" stroke="url(#mcDashGrad)" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <div>
+                <strong>AuthPulse Hub</strong>
+                <span class="topbar-sub">Protected Workspace · Task 2</span>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <div class="session-chip" title="Elapsed time since login">
+                <span class="pulse-dot dot-emerald"></span>
+                <span>Session: <strong id="session-timer">00:00</strong></span>
+            </div>
+
+            <div class="user-chip">
+                <span class="avatar avatar-sm avatar-{{ (account['display_name'] or user)|avatar_index }}" aria-hidden="true">
+                    {{ (account['display_name'] or user)|initials }}
+                </span>
+                <div class="user-chip-meta">
+                    <strong>{{ account['display_name'] or user }}</strong>
+                    <span>@{{ user }} · {{ account['role'] }}</span>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('logout') }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger-glass btn-sm" data-sfx="logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Logout
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Hero Welcome Banner -->
+    <section class="hero-banner glass-card tilt-card reveal-up">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-content">
+            <div class="hero-badges">
+                <span class="hero-badge">
+                    <span class="pulse-dot dot-emerald"></span>
+                    Authenticated Session
+                </span>
+                <span class="hero-badge badge-subtle">
+                    {{ account['password']|hash_algo }}
+                </span>
+                <span class="hero-badge badge-subtle">
+                    {{ session_mode }}
+                </span>
+            </div>
+            <h1>Welcome, <span class="gradient-text">{{ account['display_name'] or user }}</span></h1>
+            <p class="hero-subtitle">
+                You are inside the protected command center. Manage your Task-1 Team Directory, inspect live Werkzeug hashing &amp; CSRF security, and monitor authentication events in real time.
+            </p>
+            <div class="hero-meta-row">
+                <span class="meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Signed in: {{ login_time }}
+                </span>
+                <span class="meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    CSRF Protected Forms
+                </span>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <img
+                src="{{ url_for('static', filename='images/hero-team.jpg') }}"
+                alt="Team collaborating inside a colorful user management workspace"
+            >
+            <div class="hero-visual-overlay">
+                <span class="overlay-pill">{{ stats['accounts'] }} Verified Account(s)</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Animated KPI Cards -->
+    <section class="kpi-grid" aria-label="Workspace statistics">
+        <article class="kpi-card glass-card tilt-card kpi-1 reveal-up" style="--stagger: 60ms">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+            </div>
+            <div>
+                <span class="kpi-label">Team Members</span>
+                <strong class="kpi-value" data-countup="{{ stats['total'] }}">{{ stats['total'] }}</strong>
+            </div>
+        </article>
+
+        <article class="kpi-card glass-card tilt-card kpi-2 reveal-up" style="--stagger: 120ms">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+            </div>
+            <div>
+                <span class="kpi-label">Active Members</span>
+                <strong class="kpi-value" data-countup="{{ stats['active'] }}">{{ stats['active'] }}</strong>
+            </div>
+        </article>
+
+        <article class="kpi-card glass-card tilt-card kpi-3 reveal-up" style="--stagger: 180ms">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+            </div>
+            <div>
+                <span class="kpi-label">Admins &amp; Leads</span>
+                <strong class="kpi-value" data-countup="{{ stats['leads'] }}">{{ stats['leads'] }}</strong>
+            </div>
+        </article>
+
+        <article class="kpi-card glass-card tilt-card kpi-4 reveal-up" style="--stagger: 240ms">
+            <div class="kpi-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="M9 12l2 2 4-4"/>
+                </svg>
+            </div>
+            <div>
+                <span class="kpi-label">Auth Accounts</span>
+                <strong class="kpi-value" data-countup="{{ stats['accounts'] }}">{{ stats['accounts'] }}</strong>
+            </div>
+        </article>
+    </section>
+
+    <!-- Workspace Tab Bar -->
+    <nav class="workspace-tabs glass-card reveal-up" role="tablist" aria-label="Dashboard sections" style="--stagger: 280ms">
+        <button type="button" class="ws-tab {% if active_tab == 'directory' %}active{% endif %}" data-tab="directory" role="tab" aria-selected="{{ 'true' if active_tab == 'directory' else 'false' }}" data-sfx="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg>
+            Team Directory
+            <span class="tab-count">{{ stats['total'] }}</span>
+        </button>
+        <button type="button" class="ws-tab {% if active_tab == 'security' %}active{% endif %}" data-tab="security" role="tab" aria-selected="{{ 'true' if active_tab == 'security' else 'false' }}" data-sfx="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Security &amp; Audit Log
+            <span class="tab-count">{{ stats['events'] }}</span>
+        </button>
+        <button type="button" class="ws-tab {% if active_tab == 'accounts' %}active{% endif %}" data-tab="accounts" role="tab" aria-selected="{{ 'true' if active_tab == 'accounts' else 'false' }}" data-sfx="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+            Registered Users
+            <span class="tab-count">{{ stats['accounts'] }}</span>
+        </button>
+        <span class="ws-tab-indicator" aria-hidden="true"></span>
+    </nav>
+
+    <!-- TAB 1: TEAM DIRECTORY (Extended Task 1 CRUD) -->
+    <section class="tab-panel {% if active_tab == 'directory' %}active{% endif %}" id="panel-directory" role="tabpanel">
+        <div class="top-split">
+            {% set active_data = edit_member if edit_member else form_data %}
+            <div class="card glass-card form-card {% if edit_member %}is-editing{% endif %}">
+                <div class="card-header">
+                    <div class="title-with-icon">
+                        <span class="section-icon {% if edit_member %}icon-amber{% else %}icon-primary{% endif %}" aria-hidden="true">
+                            {% if edit_member %}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                </svg>
+                            {% else %}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="8.5" cy="7" r="4"/>
+                                    <line x1="20" y1="8" x2="20" y2="14"/>
+                                    <line x1="23" y1="11" x2="17" y2="11"/>
+                                </svg>
+                            {% endif %}
+                        </span>
+                        <div>
+                            <h2>{% if edit_member %}Edit Member #{{ edit_member['id'] }}{% else %}Add Team Member{% endif %}</h2>
+                            <p class="card-caption">{% if edit_member %}Save profile updates directly to SQLite.{% else %}Add a new profile to the protected directory.{% endif %}</p>
+                        </div>
+                    </div>
+                    {% if edit_member %}
+                        <span class="mode-badge">Editing</span>
+                    {% endif %}
+                </div>
+
+                <form
+                    method="POST"
+                    action="{% if edit_member %}{{ url_for('edit_member', member_id=edit_member['id']) }}{% else %}{{ url_for('add_member') }}{% endif %}"
+                    class="user-form"
+                    data-sound-form
+                >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="input-group">
+                        <label for="m-name">Full Name <span class="req">*</span></label>
+                        <input id="m-name" name="name" type="text" placeholder="e.g. Aarav Sharma" value="{{ active_data['name'] }}" minlength="2" maxlength="80" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="m-email">Email Address <span class="req">*</span></label>
+                        <input id="m-email" name="email" type="email" placeholder="e.g. aarav@maincrafts.com" value="{{ active_data['email'] }}" maxlength="120" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="m-role">Role</label>
+                        <select id="m-role" name="role">
+                            {% for role in roles %}
+                                <option value="{{ role }}" {% if active_data['role'] == role %}selected{% endif %}>{{ role }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="m-status">Status</label>
+                        <select id="m-status" name="status">
+                            {% for status in statuses %}
+                                <option value="{{ status }}" {% if active_data['status'] == status %}selected{% endif %}>{{ status }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="input-group field-full">
+                        <label for="m-phone">Phone Number <span class="muted">(Optional)</span></label>
+                        <input id="m-phone" name="phone" type="tel" placeholder="e.g. +91 98765 43210" value="{{ active_data['phone'] }}" maxlength="20">
+                    </div>
+
+                    <div class="form-actions field-full">
+                        <button type="submit" class="btn btn-primary shimmer-btn">
+                            {% if edit_member %}Save Changes{% else %}+ Add Member{% endif %}
+                        </button>
+                        {% if edit_member %}
+                            <a href="{{ url_for('dashboard', q=search_query, status=status_filter) }}" class="btn btn-glass">Cancel</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+
+            <aside class="card glass-card spotlight-card tilt-card">
+                <div class="spotlight-image-wrap">
+                    <img src="{{ url_for('static', filename='images/directory-cloud.jpg') }}" alt="Connected SQLite directory visual">
+                </div>
+                <div class="spotlight-body">
+                    <h3>Authenticated Directory</h3>
+                    <p>
+                        Only signed-in sessions can view or edit records inside <code>directory_members</code>. Every change writes an entry into <code>auth_logs</code>.
+                    </p>
+                    <div class="legend-pills">
+                        <span class="role-badge role-admin">Admin</span>
+                        <span class="role-badge role-developer">Developer</span>
+                        <span class="role-badge role-designer">Designer</span>
+                        <span class="status-pill status-active"><span class="status-dot"></span>Active</span>
+                        <span class="status-pill status-pending"><span class="status-dot"></span>Pending</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Directory Table Card -->
+        <section class="card glass-card table-card">
+            <div class="card-header table-header">
+                <div>
+                    <h2>Team Directory</h2>
+                    <p class="card-caption">
+                        Showing <strong>{{ members|length }}</strong> of <strong>{{ stats['total'] }}</strong> member(s)
+                        {% if search_query %} matching &ldquo;{{ search_query }}&rdquo;{% endif %}
+                        {% if status_filter %} · Status: {{ status_filter }}{% endif %}
+                    </p>
+                </div>
+
+                <div class="table-controls">
+                    <div class="filter-pills" role="group" aria-label="Filter by status">
+                        <a href="{{ url_for('dashboard', q=search_query) }}" class="filter-pill {% if not status_filter %}active{% endif %}" data-sfx="click">All</a>
+                        {% for status in statuses %}
+                            <a href="{{ url_for('dashboard', q=search_query, status=status) }}" class="filter-pill {% if status_filter == status %}active{% endif %}" data-sfx="click">{{ status }}</a>
+                        {% endfor %}
+                    </div>
+
+                    <form method="GET" action="{{ url_for('dashboard') }}" class="search-form">
+                        {% if status_filter %}
+                            <input type="hidden" name="status" value="{{ status_filter }}">
+                        {% endif %}
+                        <label for="search" class="sr-only">Search team members</label>
+                        <input id="search" type="search" name="q" placeholder="Search name, email, role..." value="{{ search_query }}">
+                        <button type="submit" class="btn btn-glass btn-sm">Search</button>
+                        {% if search_query or status_filter %}
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-sm">Reset</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            {% if members %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Contact</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Added By</th>
+                                <th class="actions-col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in members %}
+                                <tr class="{% if edit_member and edit_member['id'] == member['id'] %}row-active{% endif %}">
+                                    <td>
+                                        <div class="user-cell">
+                                            <span class="avatar avatar-{{ member['name']|avatar_index }}" aria-hidden="true">{{ member['name']|initials }}</span>
+                                            <div class="user-meta">
+                                                <span class="user-name">{{ member['name'] }}</span>
+                                                <span class="user-id">ID #{{ member['id'] }}</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="contact-cell">
+                                            <a href="mailto:{{ member['email'] }}" class="email-link">{{ member['email'] }}</a>
+                                            <span class="phone-text">{{ member['phone'] or 'No phone added' }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="role-badge role-{{ member['role']|lower }}">{{ member['role'] }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-pill status-{{ member['status']|lower }}">
+                                            <span class="status-dot"></span>{{ member['status'] }}
+                                        </span>
+                                    </td>
+                                    <td class="date-cell">@{{ member['added_by'] }}</td>
+                                    <td class="actions-cell">
+                                        <a href="{{ url_for('edit_member', member_id=member['id'], q=search_query, status=status_filter) }}" class="btn btn-glass btn-sm" data-sfx="click">Edit</a>
+                                        <button
+                                            type="button"
+                                            class="btn btn-danger-glass btn-sm delete-trigger"
+                                            data-delete-url="{{ url_for('delete_member', member_id=member['id']) }}"
+                                            data-member-name="{{ member['name'] }}"
+                                            data-sfx="warning"
+                                        >
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No matching members found</h3>
+                    <p>Try adjusting your search query or add a new member using the form above.</p>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Reset Filters</a>
+                </div>
+            {% endif %}
+        </section>
+    </section>
+
+    <!-- TAB 2: SECURITY & AUDIT LOG -->
+    <section class="tab-panel {% if active_tab == 'security' %}active{% endif %}" id="panel-security" role="tabpanel">
+        <div class="security-grid">
+            <!-- Session & Hash Inspector -->
+            <article class="card glass-card">
+                <div class="card-header">
+                    <div class="title-with-icon">
+                        <span class="section-icon icon-emerald" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                <path d="M9 12l2 2 4-4"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h2>Active Session &amp; Hash Inspector</h2>
+                            <p class="card-caption">Live proof of your Werkzeug-secured credentials and cookie protections.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <dl class="detail-list">
+                    <div class="detail-item">
+                        <dt>Authenticated User</dt>
+                        <dd><strong>{{ account['display_name'] or user }}</strong> <span class="muted">(@{{ user }})</span></dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Hashing Algorithm</dt>
+                        <dd><span class="role-badge role-analyst">{{ account['password']|hash_algo }}</span></dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Stored Hash Preview</dt>
+                        <dd><code class="hash-preview">{{ account['password']|mask_hash }}</code></dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Session Cookie Flags</dt>
+                        <dd>
+                            <span class="status-pill status-active"><span class="status-dot"></span>HttpOnly</span>
+                            <span class="status-pill status-active"><span class="status-dot"></span>SameSite=Lax</span>
+                        </dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Session Persistence</dt>
+                        <dd>{{ session_mode }}</dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Last Login</dt>
+                        <dd>{{ account['last_login'] or login_time }}</dd>
+                    </div>
+                </dl>
+            </article>
+
+            <!-- Change Password Form -->
+            <article class="card glass-card">
+                <div class="card-header">
+                    <div class="title-with-icon">
+                        <span class="section-icon icon-primary" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h2>Update Password</h2>
+                            <p class="card-caption">Re-hashes your password securely via Werkzeug and logs the update.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('change_password') }}" class="pw-change-form" data-sound-form>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="input-group">
+                        <label for="cur-pw">Current Password</label>
+                        <input id="cur-pw" name="current_password" type="password" placeholder="Enter current password" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="new-pw">New Password</label>
+                        <input id="new-pw" name="new_password" type="password" placeholder="Minimum 6 characters" minlength="6" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="conf-pw">Confirm New Password</label>
+                        <input id="conf-pw" name="confirm_new_password" type="password" placeholder="Re-enter new password" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary shimmer-btn">Rotate Password Hash</button>
+                </form>
+            </article>
+        </div>
+
+        <!-- Audit Log Timeline -->
+        <section class="card glass-card mt-gap">
+            <div class="card-header">
+                <div>
+                    <h2>Recent Authentication &amp; Activity Log</h2>
+                    <p class="card-caption">Recorded automatically in SQLite table <code>auth_logs</code>.</p>
+                </div>
+            </div>
+
+            <div class="timeline-list">
+                {% for log in recent_logs %}
+                    <article class="timeline-item event-{{ log['event']|lower }}">
+                        <span class="timeline-dot" aria-hidden="true"></span>
+                        <div class="timeline-body">
+                            <div class="timeline-top">
+                                <span class="event-badge badge-{{ log['event']|lower }}">{{ log['event'].replace('_', ' ') }}</span>
+                                <strong class="timeline-user">@{{ log['username'] }}</strong>
+                                <span class="timeline-time">{{ log['created_at'] }}</span>
+                            </div>
+                            <p class="timeline-desc">{{ log['details'] }}</p>
+                        </div>
+                        <span class="timeline-ip">{{ log['ip_address'] }}</span>
+                    </article>
+                {% else %}
+                    <p class="muted">No security events logged yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </section>
+
+    <!-- TAB 3: REGISTERED ACCOUNTS -->
+    <section class="tab-panel {% if active_tab == 'accounts' %}active{% endif %}" id="panel-accounts" role="tabpanel">
+        <section class="card glass-card">
+            <div class="card-header">
+                <div>
+                    <h2>Registered Auth Accounts</h2>
+                    <p class="card-caption">Users stored inside the Task-2 SQLite <code>users</code> table (passwords are hashed and never exposed).</p>
+                </div>
+            </div>
+            <div class="accounts-grid">
+                {% for acc in registered_users %}
+                    <article class="account-tile tilt-card">
+                        <span class="avatar avatar-{{ (acc['display_name'] or acc['username'])|avatar_index }}" aria-hidden="true">
+                            {{ (acc['display_name'] or acc['username'])|initials }}
+                        </span>
+                        <div class="account-tile-body">
+                            <div class="account-tile-head">
+                                <strong>{{ acc['display_name'] or acc['username'] }}</strong>
+                                <span class="role-badge role-{{ acc['role']|lower }}">{{ acc['role'] }}</span>
+                            </div>
+                            <span class="account-handle">@{{ acc['username'] }}{% if acc['username'] == user %} <em class="you-pill">You</em>{% endif %}</span>
+                            {% if acc['email'] %}
+                                <span class="account-email">{{ acc['email'] }}</span>
+                            {% endif %}
+                            <span class="account-date">Joined {{ acc['created_at'] }}</span>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    </section>
+
+    <footer class="app-footer">
+        <span>AuthPulse Hub · Maincrafts Task 2 · Flask, Werkzeug Security, SQLite3, Motion &amp; Web Audio API</span>
+    </footer>
+</div>
+
+<!-- Animated Delete Confirmation Modal -->
+<div class="modal-backdrop" id="delete-modal" hidden aria-hidden="true">
+    <div class="modal-card glass-card" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="modal-icon-danger" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6"/><path d="M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+        </div>
+        <h3 id="delete-modal-title">Remove Team Member?</h3>
+        <p>You are about to remove <strong id="delete-member-name">this member</strong> from the SQLite directory. This action will be recorded in the audit log.</p>
+        <form method="POST" id="delete-confirm-form" class="modal-actions">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="button" id="cancel-delete-btn" class="btn btn-glass" data-sfx="click">Cancel</button>
+            <button type="submit" class="btn btn-danger-solid" data-sfx="delete">Yes, Remove</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
