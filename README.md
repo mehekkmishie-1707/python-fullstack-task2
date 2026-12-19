@@ -37,7 +37,7 @@ It features **4 curated color themes**, **fluid motion choreography**, an **inte
 ## Project Structure
 
 ```text
-python-fullstack-task2/
+authpulse/
 ├── app.py                   # Flask app, auth, CSRF, SQLite schema & CRUD routes
 ├── database.db              # Auto-created & seeded on first startup
 ├── requirements.txt         # Flask & Werkzeug dependencies
@@ -79,17 +79,13 @@ python-fullstack-task2/
 
 ## How to Run
 
-From `C:\Users\sendi\.gemini\antigravity\scratch\python-fullstack-task2`:
+From the `authpulse` project folder:
 
-1. **Run using the existing virtual environment** (from Task 1) or create a fresh one:
+1. **Create a virtual environment and install dependencies:**
    ```powershell
-   # Option A: Fresh venv
    python -m venv venv
    .\venv\Scripts\python.exe -m pip install -r requirements.txt
    .\venv\Scripts\python.exe app.py
-
-   # Option B: Reuse Task 1's already-installed venv directly
-   ..\python-fullstack-task1\venv\Scripts\python.exe app.py
    ```
 2. **Open in your browser:**
    - Register: `http://127.0.0.1:5000/register`
@@ -103,7 +99,7 @@ From `C:\Users\sendi\.gemini\antigravity\scratch\python-fullstack-task2`:
 
 ## Task 2 Deliverables Checklist
 
-- [x] Updated project folder (`python-fullstack-task2/`)
+- [x] Updated project folder (`authpulse/`)
 - [x] `database.db` auto-generated & populated on startup
 - [x] Registration, Login, Protected Dashboard & Logout routes
 - [x] `README.md` explaining authentication flow, security concepts & setup
